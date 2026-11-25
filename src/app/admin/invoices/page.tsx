@@ -326,7 +326,8 @@ export default function AdminInvoicesPage() {
         </div>
 
         <div className="card overflow-hidden flex-1">
-          <table className="w-full">
+        <div className="overflow-x-auto">
+          <table className="w-full" style={{ minWidth: 760 }}>
             <thead style={{ backgroundColor: 'var(--color-ivory-dark)', borderBottom: '1px solid var(--color-stone)' }}>
               <tr>
                 <th className="px-6 py-4 w-10"></th>
@@ -394,6 +395,7 @@ export default function AdminInvoicesPage() {
               )}
             </tbody>
           </table>
+        </div>
         </div>
       </div>
     </div>
