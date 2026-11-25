@@ -67,5 +67,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     })
     .eq('id', inv.id);
 
+  await supabaseAdmin.from('invoice_events').insert({ invoice_id: inv.id, event: 'balance_sent' });
+
   return NextResponse.json({ success: true, balanceLink: balanceUrl });
 }

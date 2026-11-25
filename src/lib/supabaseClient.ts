@@ -221,7 +221,7 @@ export async function deleteProduct(id: string): Promise<void> {
 /* ================================
    INVOICES
 ================================ */
-import type { DbInvoice, DbInvoiceFolder, DbInvoiceItem, DbInvoiceReceipt, DbInvoiceWithItems } from '@/types/invoice';
+import type { DbInvoice, DbInvoiceEvent, DbInvoiceFolder, DbInvoiceItem, DbInvoiceReceipt, DbInvoiceWithItems } from '@/types/invoice';
 
 type InvoiceItemRow = Pick<DbInvoiceItem, 'description' | 'unit' | 'qty' | 'rate_cents' | 'sort_order'>;
 
@@ -352,6 +352,16 @@ export async function createInvoiceReceipt(
 export async function deleteInvoiceReceipt(id: string): Promise<void> {
   const { error } = await supabase.from('invoice_receipts').delete().eq('id', id);
   if (error) throw error;
+}
+
+export async function fetchInvoiceEvents(invoiceId: string): Promise<DbInvoiceEvent[]> {
+  const { data, error } = await supabase
+    .from('invoice_events')
+    .select('*')
+    .eq('invoice_id', invoiceId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as DbInvoiceEvent[];
 }
 
 export async function fetchInvoiceSignature(invoiceId: string) {

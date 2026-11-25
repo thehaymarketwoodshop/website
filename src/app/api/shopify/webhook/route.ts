@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
       .from('invoices')
       .update({ status: 'deposit_paid', deposit_paid_at: now })
       .eq('id', inv.id);
+    await supabaseAdmin.from('invoice_events').insert({ invoice_id: inv.id, event: 'deposit_paid' });
 
     try {
       const { depositCents, balanceCents } = computeDepositSplit(inv.total_cents, inv.deposit_percent!);
@@ -70,6 +71,7 @@ export async function POST(request: NextRequest) {
   const updates: Partial<DbInvoice> = { status: 'paid', paid_at: now };
   if (inv.deposit_percent != null) updates.balance_paid_at = now;
   await supabaseAdmin.from('invoices').update(updates).eq('id', inv.id);
+  await supabaseAdmin.from('invoice_events').insert({ invoice_id: inv.id, event: 'paid' });
 
   try {
     const amountPaidCents =

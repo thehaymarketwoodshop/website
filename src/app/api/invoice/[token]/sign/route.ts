@@ -78,6 +78,7 @@ export async function POST(request: NextRequest, { params }: { params: { token: 
   }
 
   await supabaseAdmin.from('invoices').update(updates).eq('id', inv.id);
+  await supabaseAdmin.from('invoice_events').insert({ invoice_id: inv.id, event: 'signed', ip_address: ip, user_agent: userAgent });
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || '';
   const invoiceLink = `${siteUrl}/invoice/${inv.public_token}`;

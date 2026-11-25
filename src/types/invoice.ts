@@ -1,6 +1,16 @@
 export type InvoiceStatus = 'draft' | 'sent' | 'viewed' | 'signed' | 'deposit_paid' | 'paid' | 'void';
 export type DiscountType = 'percent' | 'flat';
 export type InvoiceGroupStatus = 'pending' | 'selected' | 'void';
+export type InvoiceEventType = 'sent' | 'viewed' | 'signed' | 'deposit_paid' | 'balance_sent' | 'paid' | 'void';
+
+export interface DbInvoiceEvent {
+  id: string;
+  invoice_id: string;
+  event: InvoiceEventType;
+  ip_address: string | null;
+  user_agent: string | null;
+  created_at: string;
+}
 
 export interface DbInvoiceItem {
   id: string;

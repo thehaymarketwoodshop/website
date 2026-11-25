@@ -13,6 +13,7 @@ import {
   createInvoiceWithItems,
   updateInvoiceWithItems,
   fetchInvoiceSignature,
+  fetchInvoiceEvents,
   fetchInvoiceFolders,
   fetchInvoiceReceipts,
   createInvoiceReceipt,
@@ -22,11 +23,21 @@ import { computeInvoiceTotals, computeDepositSplit, fmtCents, randomInvoiceNumbe
 import { DEFAULT_LEGAL_AGREEMENT } from '@/lib/legalAgreement';
 import { InvoicePreview } from '@/components/InvoicePreview';
 import { Button } from '@/components/Button';
-import type { DbInvoice, DbInvoiceFolder, DbInvoiceReceipt, DiscountType, InvoiceItemInput, InvoiceStatus } from '@/types/invoice';
+import type { DbInvoice, DbInvoiceEvent, DbInvoiceFolder, DbInvoiceReceipt, DiscountType, InvoiceItemInput, InvoiceStatus } from '@/types/invoice';
 
 const PAYMENT_TERMS_OPTIONS = ['Net 15', 'Net 30', 'Net 45', 'Net 60', 'Due on Receipt'];
 const PAYMENT_METHODS = ['Bank Transfer (ACH)', 'Check', 'Credit Card', 'Zelle', 'PayPal', 'Shopify Checkout'];
 const TAX_RATES = [0, 5, 6, 7, 8, 8.5, 10];
+
+const EVENT_LABELS: Record<string, string> = {
+  sent: 'Sent to client',
+  viewed: 'Viewed',
+  signed: 'Signed',
+  deposit_paid: 'Deposit paid',
+  balance_sent: 'Balance invoice sent',
+  paid: 'Paid in full',
+  void: 'Voided',
+};
 
 function today(): string {
   return new Date().toISOString().split('T')[0];
@@ -103,6 +114,7 @@ export default function AdminInvoiceEditorPage({ params }: { params: { id: strin
   const [folderId, setFolderId] = useState<string | null>(null);
 
   const [receipts, setReceipts] = useState<DbInvoiceReceipt[]>([]);
+  const [events, setEvents] = useState<DbInvoiceEvent[]>([]);
   const [newReceipt, setNewReceipt] = useState({ vendor: '', amount: '', date: today(), note: '' });
   const [receiptFileUrl, setReceiptFileUrl] = useState<string | null>(null);
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
@@ -203,6 +215,7 @@ export default function AdminInvoiceEditorPage({ params }: { params: { id: strin
       setFolderId(inv.folder_id);
 
       fetchInvoiceReceipts(inv.id).then(setReceipts).catch(() => {});
+      fetchInvoiceEvents(inv.id).then(setEvents).catch(() => {});
 
       if (inv.status === 'signed' || inv.status === 'deposit_paid' || inv.status === 'paid') {
         const sig = await fetchInvoiceSignature(inv.id);
@@ -548,6 +561,25 @@ export default function AdminInvoiceEditorPage({ params }: { params: { id: strin
               </div>
             );
           })()}
+        </div>
+      )}
+
+      {events.length > 0 && (
+        <div className="card p-6 mb-6">
+          <h2 className="heading-card mb-4 text-lg">Activity</h2>
+          <ul className="flex flex-col gap-2 text-sm">
+            {events.map((ev) => (
+              <li key={ev.id} className="flex items-baseline gap-2 flex-wrap">
+                <span className="font-semibold">{EVENT_LABELS[ev.event] || ev.event}</span>
+                <span style={{ opacity: 0.6 }}>— {new Date(ev.created_at).toLocaleString()}</span>
+                {ev.ip_address && ev.ip_address !== 'unknown' && (
+                  <span className="text-xs" style={{ opacity: 0.6 }} title={ev.user_agent || undefined}>
+                    from {ev.ip_address}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
