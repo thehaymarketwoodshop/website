@@ -1,43 +1,41 @@
 import type { Metadata } from 'next';
-import { getProductBySlug, products } from '@/data/products';
+import { fetchAllProducts, fetchProductByHandle, getProductImages } from '@/lib/shopifyClient';
 
 interface Props {
-  params: Promise<{ slug: string }>;
+  params: { slug: string };
 }
 
+// Metadata comes from Shopify (the same source the page renders), not the old placeholder
+// list in src/data/products, which gave live products the title "Product Not Found".
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await fetchProductByHandle(params.slug).catch(() => null);
 
   if (!product) {
-    return {
-      title: 'Product Not Found',
-    };
+    return { title: 'Product Not Found', robots: { index: false } };
   }
 
+  const description = (product.description || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  const image = getProductImages(product)[0];
+
   return {
-    title: product.name,
-    description: product.description.slice(0, 160),
+    title: product.title, // root layout template appends "| The Haymarket Woodshop"
+    description,
+    alternates: { canonical: `/products/${product.handle}` },
     openGraph: {
-      title: `${product.name} | The Haymarket Woodshop`,
-      description: product.description.slice(0, 160),
-      images: product.images[0]
-        ? [{ url: product.images[0], width: 800, height: 600 }]
-        : undefined,
+      title: `${product.title} | The Haymarket Woodshop`,
+      description,
+      type: 'website',
+      images: image ? [{ url: image, alt: product.title }] : undefined,
     },
   };
 }
 
+// Pre-render current Shopify products; new ones still render on demand and revalidate every 60s.
 export async function generateStaticParams() {
-  return products.map((product) => ({
-    slug: product.slug,
-  }));
+  const products = await fetchAllProducts().catch(() => []);
+  return products.map((product) => ({ slug: product.handle }));
 }
 
-export default function ProductLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function ProductLayout({ children }: { children: React.ReactNode }) {
   return children;
 }
