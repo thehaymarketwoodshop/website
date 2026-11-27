@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = getProductImages(product)[0];
 
   return {
-    title: product.title, // root layout template appends "| The Haymarket Woodshop"
+    title: { absolute: `${product.title} | The Haymarket Woodshop` },
     description,
     alternates: { canonical: `/products/${product.handle}` },
     openGraph: {
