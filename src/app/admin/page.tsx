@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FileText, LogOut, Loader2 } from 'lucide-react';
+import { FileText, LogOut, Loader2, LayoutDashboard, Hammer, Tags, Calculator } from 'lucide-react';
 import { supabase, checkIsAdmin } from '@/lib/supabaseClient';
 import type { User } from '@supabase/supabase-js';
 import { Button } from '@/components/Button';
@@ -157,6 +157,20 @@ export default function AdminPage() {
           <h2 className="heading-card mb-2">Invoices</h2>
           <p className="body-regular">Create, send, and track customer invoices — signing status and payment.</p>
         </Link>
+        {[
+          { href: '/admin/business', Icon: LayoutDashboard, title: 'Business dashboard', text: 'Revenue goal, money in, approvals and this week\'s priorities. Built for your phone.' },
+          { href: '/admin/projects', Icon: Hammer, title: 'Projects & estimates', text: 'Intake, measurements, estimates, change orders, time and profitability.' },
+          { href: '/admin/pricing', Icon: Tags, title: 'Prices & rates', text: 'Material prices, suppliers, labor rates, tax and pricing defaults.' },
+          { href: '/admin/calculators', Icon: Calculator, title: 'Calculators', text: 'Board feet, sheet goods, trim, paint, concrete, hardware and more.' },
+        ].map(({ href, Icon, title, text }) => (
+          <Link key={href} href={href} className="card p-8 block group">
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: 'var(--color-ivory-dark)' }}>
+              <Icon className="w-6 h-6" style={{ color: 'var(--color-walnut)' }} />
+            </div>
+            <h2 className="heading-card mb-2">{title}</h2>
+            <p className="body-regular">{text}</p>
+          </Link>
+        ))}
       </div>
     </div>
   );
