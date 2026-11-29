@@ -26,7 +26,7 @@ const sans = Jost({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehaymarketwoodshop.com';
 const description =
-  'Custom furniture, cabinetry, built-ins and cutting boards, made by hand in solid hardwood in Haymarket, Virginia.';
+  'Custom furniture, cabinetry, built-ins, cutting boards and mobile coffee/beverage/sample carts, made by hand in solid hardwood in Haymarket, Virginia.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: '%s | The Haymarket Woodshop',
   },
   description,
-  keywords: ['custom furniture', 'cabinetry', 'built-ins', 'dining tables', 'cutting boards', 'woodworking', 'Haymarket, Virginia'],
+  keywords: ['custom furniture', 'cabinetry', 'built-ins', 'dining tables', 'cutting boards', 'coffee cart', 'beverage cart', 'sample cart', 'woodworking', 'Haymarket, Virginia'],
   authors: [{ name: 'The Haymarket Woodshop' }],
   creator: 'The Haymarket Woodshop',
   openGraph: {

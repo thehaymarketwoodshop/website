@@ -7,7 +7,7 @@ import { process } from '@/content/site';
 
 export const metadata: Metadata = {
   title: 'Commission',
-  description: 'Commission a custom, made-to-order piece from The Haymarket Woodshop — tables, cabinetry, built-ins, furniture and boards.',
+  description: 'Commission a custom, made-to-order piece from The Haymarket Woodshop — tables, cabinetry, built-ins, furniture, boards and mobile carts.',
   openGraph: {
     title: 'Commission | The Haymarket Woodshop',
     description: 'Commission a custom, made-to-order piece from The Haymarket Woodshop.',

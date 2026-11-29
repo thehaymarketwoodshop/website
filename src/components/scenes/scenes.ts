@@ -369,5 +369,108 @@ export const mediaWall: SceneDef = {
   },
 };
 
-export const SCENES = { dining, cabinetry, library, mediaWall };
+/* ───────────── Mobile cart: walnut-topped oak service cart on casters — coffee, beverage, sample and trade-show display carts ───────────── */
+
+const MC_W = 0.95, MC_D = 0.5, MC_LEG_H = 0.84, MC_TOP_T = 0.045, MC_OVER = 0.035, MC_POST = 0.045;
+const MC_LEG_X = [-(MC_W / 2 - MC_POST / 2), MC_W / 2 - MC_POST / 2];
+const MC_LEG_Z = [-(MC_D / 2 - MC_POST / 2), MC_D / 2 - MC_POST / 2];
+
+function cartLeg(x: number, z: number, h: number, drop: number, a: number): Face[] {
+  return box({ at: [x - MC_POST / 2, 0, z - MC_POST / 2], size: [MC_POST, h, MC_POST], grain: 'y', tex: 'walnut', tile: 0.8, offset: [0, drop, 0], opacity: a });
+}
+
+function caster(x: number, z: number, drop: number, a: number): Face[] {
+  const w = 0.1, th = 0.09;
+  return [
+    ...box({ at: [x - w / 2, -th, z - w / 2], size: [w, th * 0.55, w], tex: 'none', color: '#5a5a5e', offset: [0, drop, 0], opacity: a, skip: ['bottom'] }),
+    ...box({ at: [x - w / 2 + 0.015, -th * 0.55, z - w / 2 + 0.015], size: [w - 0.03, th * 0.55, w - 0.03], tex: 'none', color: '#1c1c1d', offset: [0, drop, 0], opacity: a, skip: ['bottom'] }),
+  ];
+}
+
+export const cart: SceneDef = {
+  steps: ['Frame built', 'Shelf fitted', 'Casters mounted', 'Top & finish', 'Styled for service'],
+  stepAt: [0, 0.2, 0.4, 0.58, 0.78],
+  build: (p) => {
+    const frame = phase(p, 0.02, 0.22);
+    const shelf = phase(p, 0.22, 0.42);
+    const wheels = phase(p, 0.4, 0.58);
+    const top = phase(p, 0.56, 0.72);
+    const styled = phase(p, 0.76, 0.96);
+    const raw = 0.3 * (1 - top);
+
+    const faces: Face[] = [];
+
+    // four posts rise into place together
+    MC_LEG_X.forEach((x) =>
+      MC_LEG_Z.forEach((z) => {
+        faces.push(...cartLeg(x, z, MC_LEG_H, 0.4 * (1 - frame), frame).map((f) => ({ ...f, raw })));
+      })
+    );
+
+    // apron rails tying the posts together just under the top
+    const railY = MC_LEG_H - 0.06;
+    faces.push(
+      ...box({ at: [-MC_W / 2 + MC_POST, railY, -MC_D / 2 + MC_POST / 2 - 0.012], size: [MC_W - 2 * MC_POST, 0.05, 0.024], tex: 'walnut', grain: 'x', tile: 0.8, offset: [0, 0.3 * (1 - frame), 0], opacity: frame, raw }),
+      ...box({ at: [-MC_W / 2 + MC_POST, railY, MC_D / 2 - MC_POST / 2 - 0.012], size: [MC_W - 2 * MC_POST, 0.05, 0.024], tex: 'walnut', grain: 'x', tile: 0.8, offset: [0, 0.3 * (1 - frame), 0], opacity: frame, raw })
+    );
+
+    // mid shelf slides in from the side — doubles as where sample jars/stock ride
+    faces.push(
+      ...box({ at: [-MC_W / 2 + MC_POST * 0.6, 0.3, -MC_D / 2 + MC_POST * 0.6], size: [MC_W - MC_POST * 1.2, 0.03, MC_D - MC_POST * 1.2], tex: 'oak', tile: 1, offset: [0.55 * (1 - shelf), 0, 0], opacity: shelf, raw: raw + 0.1 })
+    );
+
+    // casters drop into place under each post
+    MC_LEG_X.forEach((x) => MC_LEG_Z.forEach((z) => faces.push(...caster(x, z, 0.3 * (1 - wheels), wheels))));
+
+    // walnut counter top lowers on, with a slight overhang
+    const topOff: V3 = [0, 0.4 * (1 - top), 0];
+    faces.push(
+      ...box({
+        at: [-MC_W / 2 - MC_OVER, MC_LEG_H, -MC_D / 2 - MC_OVER],
+        size: [MC_W + MC_OVER * 2, MC_TOP_T, MC_D + MC_OVER * 2],
+        tex: 'walnut', grain: 'x', tile: 1.3, offset: topOff, opacity: top, sheen: top, raw: 0.3 * (1 - styled),
+      })
+    );
+
+    // a slim chalkboard-style menu sign at the back — reads as a coffee/beverage cart
+    const sign = styled;
+    faces.push(
+      ...box({ at: [-0.22, MC_LEG_H + MC_TOP_T, -MC_D / 2 - MC_OVER + 0.01], size: [0.44, 0.34, 0.016], tex: 'walnut-dark', tile: 1.6, offset: [0, 0.3 * (1 - sign), 0], opacity: sign }),
+      transform(
+        quad(
+          [[-0.19, MC_LEG_H + MC_TOP_T + 0.03, -MC_D / 2 - MC_OVER + 0.019], [0.19, MC_LEG_H + MC_TOP_T + 0.03, -MC_D / 2 - MC_OVER + 0.019], [0.19, MC_LEG_H + MC_TOP_T + 0.31, -MC_D / 2 - MC_OVER + 0.019], [-0.19, MC_LEG_H + MC_TOP_T + 0.31, -MC_D / 2 - MC_OVER + 0.019]],
+          [0, 0, 1], 'none', '#2b2d2c', { opacity: sign * top, layer: 1 }
+        ),
+        0, [0, 0, 0], [0, 0.3 * (1 - sign), 0]
+      )
+    );
+
+    // cups and sample jars appear on top once it's styled for service
+    const decor: { x: number; z: number; w: number; h: number; color: string }[] = [
+      { x: -0.3, z: 0.06, w: 0.05, h: 0.085, color: '#efe6d8' },
+      { x: -0.2, z: 0.08, w: 0.05, h: 0.085, color: '#efe6d8' },
+      { x: 0.08, z: 0.05, w: 0.07, h: 0.11, color: '#c9b48f' },
+      { x: 0.2, z: 0.07, w: 0.06, h: 0.095, color: '#8a6a3c' },
+      { x: 0.31, z: 0.04, w: 0.06, h: 0.07, color: '#3d3a36' },
+    ];
+    decor.forEach((d) =>
+      faces.push(
+        ...box({
+          at: [d.x - d.w / 2, MC_LEG_H + MC_TOP_T, d.z - d.w / 2],
+          size: [d.w, d.h, d.w],
+          tex: 'none', color: d.color,
+          offset: [0, 0.4 * (1 - sign), 0], opacity: sign, skip: ['bottom'],
+        }).map((f) => ({ ...f, layer: 1 }))
+      )
+    );
+
+    return {
+      faces,
+      cam: { yaw: 0.5 - 0.16 * p, pitch: 0.34, scale: 400, cx: 500, cy: 540 },
+      shadow: { center: [0, 0, 0], rx: MC_W / 2 + MC_OVER + 0.05, rz: MC_D / 2 + MC_OVER + 0.05, strength: 0.3 + 0.6 * top },
+    };
+  },
+};
+
+export const SCENES = { dining, cabinetry, library, mediaWall, cart };
 export type SceneName = keyof typeof SCENES;

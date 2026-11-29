@@ -152,6 +152,24 @@ export const disciplines: Discipline[] = [
     layout: 'split-reverse',
     cta: { href: '/products', label: 'Shop boards' },
   },
+  {
+    slug: 'mobile-carts',
+    index: '06',
+    title: 'Mobile Carts',
+    lede: 'Built to roll, poured to impress.',
+    body: 'Custom coffee carts, beverage carts and sample carts — built to the dimensions of your space and finished to stand up to daily service.',
+    meta: [
+      { label: 'Built for', value: 'Coffee · Beverage · Sample service' },
+      { label: 'Features', value: 'Locking casters · Storage shelf · Custom sign' },
+    ],
+    image: '/media/grain-walnut.jpg',
+    imageAlt: 'Close study of walnut grain',
+    tone: 'ivory',
+    layout: 'split',
+    scene: 'cart',
+    sceneLabel: 'Animation of a walnut and oak service cart being built: frame assembled, shelf fitted, casters mounted, top finished, then styled with a menu sign and cups',
+    cta: { href: '/custom-order', label: 'Commission a cart' },
+  },
 ];
 
 export const boardStory = [

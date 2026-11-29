@@ -129,7 +129,7 @@ function Panel({ d, i }: { d: Discipline; i: number }) {
   );
 }
 
-/** Five full-screen panels; each sticks while the next slides over it. */
+/** One full-screen panel per discipline; each sticks while the next slides over it. */
 export function DisciplineStack() {
   const root = useRef<HTMLElement>(null);
 
@@ -163,7 +163,7 @@ export function DisciplineStack() {
       <div className="container-wide grid-12 pb-16 md:pb-24">
         <p className="t-label col-span-4 mb-6 text-muted md:col-span-2 lg:col-span-3">What we make</p>
         <div className="col-span-4 md:col-span-6 lg:col-span-9">
-          <RevealText as="h2" className="t-h2" lines={['Five disciplines.', '*One standard of work.*']} />
+          <RevealText as="h2" className="t-h2" lines={['Six disciplines.', '*One standard of work.*']} />
         </div>
       </div>
       <div>
