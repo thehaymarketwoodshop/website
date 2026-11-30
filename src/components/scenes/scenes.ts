@@ -369,15 +369,12 @@ export const mediaWall: SceneDef = {
   },
 };
 
-/* ───────────── Mobile cart: walnut-topped oak service cart on casters — coffee, beverage, sample and trade-show display carts ───────────── */
+/* ───────────── Mobile cart: cream event bar cart with a backlit panel and a canopy on two posts, on locking casters ───────────── */
 
-const MC_W = 0.95, MC_D = 0.5, MC_LEG_H = 0.84, MC_TOP_T = 0.045, MC_OVER = 0.035, MC_POST = 0.045;
-const MC_LEG_X = [-(MC_W / 2 - MC_POST / 2), MC_W / 2 - MC_POST / 2];
-const MC_LEG_Z = [-(MC_D / 2 - MC_POST / 2), MC_D / 2 - MC_POST / 2];
-
-function cartLeg(x: number, z: number, h: number, drop: number, a: number): Face[] {
-  return box({ at: [x - MC_POST / 2, 0, z - MC_POST / 2], size: [MC_POST, h, MC_POST], grain: 'y', tex: 'walnut', tile: 0.8, offset: [0, drop, 0], opacity: a });
-}
+const MC_W = 1.3, MC_D = 0.52, MC_BODY_H = 0.92, MC_TOP_T = 0.045, MC_TOP_OVER = 0.03;
+const MC_POST = 0.05, MC_POST_H = 0.72, MC_POST_INSET = MC_W * 0.3, MC_POST_Z = -(MC_D / 2 - MC_POST / 2 - 0.012);
+const MC_CANOPY_T = 0.04, MC_CANOPY_SIDE = 0.12, MC_CANOPY_FRONT = 0.34, MC_CANOPY_BACK = 0.02;
+const MC_CREAM = '#d9cbac', MC_CREAM_DARK = '#c3b391', MC_PANEL = '#ecdfc6', MC_GLOW = '#ffcf8f';
 
 function caster(x: number, z: number, drop: number, a: number): Face[] {
   const w = 0.1, th = 0.09;
@@ -388,86 +385,71 @@ function caster(x: number, z: number, drop: number, a: number): Face[] {
 }
 
 export const cart: SceneDef = {
-  steps: ['Frame built', 'Shelf fitted', 'Casters mounted', 'Top & finish', 'Styled for service'],
-  stepAt: [0, 0.2, 0.4, 0.58, 0.78],
+  steps: ['Body built', 'Panel backlit', 'Casters mounted', 'Canopy raised', 'Styled for service'],
+  stepAt: [0, 0.22, 0.42, 0.58, 0.82],
   build: (p) => {
     const frame = phase(p, 0.02, 0.22);
-    const shelf = phase(p, 0.22, 0.42);
+    const panel = phase(p, 0.22, 0.4);
     const wheels = phase(p, 0.4, 0.58);
-    const top = phase(p, 0.56, 0.72);
-    const styled = phase(p, 0.76, 0.96);
-    const raw = 0.3 * (1 - top);
+    const posts = phase(p, 0.56, 0.7);
+    const canopy = phase(p, 0.68, 0.84);
+    const styled = phase(p, 0.86, 0.98);
 
     const faces: Face[] = [];
+    const bodyOff: V3 = [0, 0.3 * (1 - frame), 0];
 
-    // four posts rise into place together
-    MC_LEG_X.forEach((x) =>
-      MC_LEG_Z.forEach((z) => {
-        faces.push(...cartLeg(x, z, MC_LEG_H, 0.4 * (1 - frame), frame).map((f) => ({ ...f, raw })));
-      })
-    );
-
-    // apron rails tying the posts together just under the top
-    const railY = MC_LEG_H - 0.06;
+    // solid painted body: sides, back and base — the top and front are their own pieces
     faces.push(
-      ...box({ at: [-MC_W / 2 + MC_POST, railY, -MC_D / 2 + MC_POST / 2 - 0.012], size: [MC_W - 2 * MC_POST, 0.05, 0.024], tex: 'walnut', grain: 'x', tile: 0.8, offset: [0, 0.3 * (1 - frame), 0], opacity: frame, raw }),
-      ...box({ at: [-MC_W / 2 + MC_POST, railY, MC_D / 2 - MC_POST / 2 - 0.012], size: [MC_W - 2 * MC_POST, 0.05, 0.024], tex: 'walnut', grain: 'x', tile: 0.8, offset: [0, 0.3 * (1 - frame), 0], opacity: frame, raw })
+      ...box({ at: [-MC_W / 2, 0, -MC_D / 2], size: [MC_W, MC_BODY_H, MC_D], tex: 'none', color: MC_CREAM, offset: bodyOff, opacity: frame, skip: ['front', 'top'] }),
     );
+    // front fascia, a shade darker, frames the backlit panel
+    faces.push(transform(quad([[-MC_W / 2, 0, MC_D / 2], [MC_W / 2, 0, MC_D / 2], [MC_W / 2, MC_BODY_H, MC_D / 2], [-MC_W / 2, MC_BODY_H, MC_D / 2]], [0, 0, 1], 'none', MC_CREAM_DARK, { opacity: frame }), 0, [0, 0, 0], bodyOff));
 
-    // mid shelf slides in from the side — doubles as where sample jars/stock ride
-    faces.push(
-      ...box({ at: [-MC_W / 2 + MC_POST * 0.6, 0.3, -MC_D / 2 + MC_POST * 0.6], size: [MC_W - MC_POST * 1.2, 0.03, MC_D - MC_POST * 1.2], tex: 'oak', tile: 1, offset: [0.55 * (1 - shelf), 0, 0], opacity: shelf, raw: raw + 0.1 })
-    );
-
-    // casters drop into place under each post
-    MC_LEG_X.forEach((x) => MC_LEG_Z.forEach((z) => faces.push(...caster(x, z, 0.3 * (1 - wheels), wheels))));
-
-    // walnut counter top lowers on, with a slight overhang
-    const topOff: V3 = [0, 0.4 * (1 - top), 0];
+    // counter top, slight overhang
     faces.push(
       ...box({
-        at: [-MC_W / 2 - MC_OVER, MC_LEG_H, -MC_D / 2 - MC_OVER],
-        size: [MC_W + MC_OVER * 2, MC_TOP_T, MC_D + MC_OVER * 2],
-        tex: 'walnut', grain: 'x', tile: 1.3, offset: topOff, opacity: top, sheen: top, raw: 0.3 * (1 - styled),
-      })
+        at: [-MC_W / 2 - MC_TOP_OVER, MC_BODY_H, -MC_D / 2 - MC_TOP_OVER],
+        size: [MC_W + MC_TOP_OVER * 2, MC_TOP_T, MC_D + MC_TOP_OVER * 2],
+        tex: 'none', color: MC_CREAM, offset: [0, 0.3 * (1 - frame), 0], opacity: frame, sheen: 0.5,
+      }),
     );
 
-    // a slim chalkboard-style menu sign at the back — reads as a coffee/beverage cart
-    const sign = styled;
+    // backlit decal panel, inset in the fascia, with a warm glow bleeding onto the frame around it
+    const pz = MC_D / 2 + 0.002;
+    const pw = MC_W - 0.16, ph = MC_BODY_H - 0.2;
+    const px0 = -pw / 2, px1 = pw / 2, py0 = 0.1, py1 = 0.1 + ph;
     faces.push(
-      ...box({ at: [-0.22, MC_LEG_H + MC_TOP_T, -MC_D / 2 - MC_OVER + 0.01], size: [0.44, 0.34, 0.016], tex: 'walnut-dark', tile: 1.6, offset: [0, 0.3 * (1 - sign), 0], opacity: sign }),
-      transform(
-        quad(
-          [[-0.19, MC_LEG_H + MC_TOP_T + 0.03, -MC_D / 2 - MC_OVER + 0.019], [0.19, MC_LEG_H + MC_TOP_T + 0.03, -MC_D / 2 - MC_OVER + 0.019], [0.19, MC_LEG_H + MC_TOP_T + 0.31, -MC_D / 2 - MC_OVER + 0.019], [-0.19, MC_LEG_H + MC_TOP_T + 0.31, -MC_D / 2 - MC_OVER + 0.019]],
-          [0, 0, 1], 'none', '#2b2d2c', { opacity: sign * top, layer: 1 }
-        ),
-        0, [0, 0, 0], [0, 0.3 * (1 - sign), 0]
-      )
+      quad([[px0, py0, pz], [px1, py0, pz], [px1, py1, pz], [px0, py1, pz]], [0, 0, 1], 'none', MC_PANEL, { opacity: panel, layer: 1, glow: 0.22 * panel + 0.1 * styled }),
+      ...softGlow([0, py0 + ph / 2, pz], pw, ph, 'wall', MC_GLOW, (0.4 * panel + 0.2 * styled), 1.2),
     );
+    // warm light pooling on the floor out front
+    faces.push(...softGlow([0, 0.002, MC_D / 2 + 0.12], MC_W * 0.7, 0.26, 'floor', MC_GLOW, 0.3 * panel + 0.15 * styled, -0.4));
 
-    // cups and sample jars appear on top once it's styled for service
-    const decor: { x: number; z: number; w: number; h: number; color: string }[] = [
-      { x: -0.3, z: 0.06, w: 0.05, h: 0.085, color: '#efe6d8' },
-      { x: -0.2, z: 0.08, w: 0.05, h: 0.085, color: '#efe6d8' },
-      { x: 0.08, z: 0.05, w: 0.07, h: 0.11, color: '#c9b48f' },
-      { x: 0.2, z: 0.07, w: 0.06, h: 0.095, color: '#8a6a3c' },
-      { x: 0.31, z: 0.04, w: 0.06, h: 0.07, color: '#3d3a36' },
-    ];
-    decor.forEach((d) =>
-      faces.push(
-        ...box({
-          at: [d.x - d.w / 2, MC_LEG_H + MC_TOP_T, d.z - d.w / 2],
-          size: [d.w, d.h, d.w],
-          tex: 'none', color: d.color,
-          offset: [0, 0.4 * (1 - sign), 0], opacity: sign, skip: ['bottom'],
-        }).map((f) => ({ ...f, layer: 1 }))
-      )
+    // casters drop into place under each corner
+    const casterX = [-MC_W / 2 + 0.09, MC_W / 2 - 0.09];
+    const casterZ = [-MC_D / 2 + 0.09, MC_D / 2 - 0.09];
+    casterX.forEach((x) => casterZ.forEach((z) => faces.push(...caster(x, z, 0.3 * (1 - wheels), wheels))));
+
+    // two posts rise from the back of the counter, then the canopy lowers onto them —
+    // both always stand clear of the counter, so force them onto a later paint layer
+    // instead of trusting the per-face depth average (which, viewed at a yaw, wrongly
+    // sorted one post behind the body and left the other drawn in front of it)
+    const postY0 = MC_BODY_H + MC_TOP_T;
+    [-MC_POST_INSET, MC_POST_INSET].forEach((x) =>
+      faces.push(...box({ at: [x - MC_POST / 2, postY0, MC_POST_Z - MC_POST / 2], size: [MC_POST, MC_POST_H, MC_POST], tex: 'none', color: MC_CREAM, offset: [0, 0.4 * (1 - posts), 0], opacity: posts }).map((f) => ({ ...f, layer: 1 }))),
+    );
+    faces.push(
+      ...box({
+        at: [-MC_W / 2 - MC_CANOPY_SIDE, postY0 + MC_POST_H, MC_POST_Z - MC_POST / 2 - MC_CANOPY_BACK],
+        size: [MC_W + MC_CANOPY_SIDE * 2, MC_CANOPY_T, MC_D / 2 + MC_POST / 2 + MC_CANOPY_BACK + MC_CANOPY_FRONT],
+        tex: 'none', color: MC_CREAM, offset: [0, 0.5 * (1 - canopy), 0], opacity: canopy, sheen: 0.4,
+      }).map((f) => ({ ...f, layer: 1.1 })),
     );
 
     return {
       faces,
-      cam: { yaw: 0.5 - 0.16 * p, pitch: 0.34, scale: 400, cx: 500, cy: 540 },
-      shadow: { center: [0, 0, 0], rx: MC_W / 2 + MC_OVER + 0.05, rz: MC_D / 2 + MC_OVER + 0.05, strength: 0.3 + 0.6 * top },
+      cam: { yaw: 0.46 - 0.14 * p, pitch: 0.3, scale: 232, cx: 500, cy: 572 },
+      shadow: { center: [0, 0, 0], rx: MC_W / 2 + 0.06, rz: MC_D / 2 + 0.1, strength: 0.3 + 0.6 * frame },
     };
   },
 };

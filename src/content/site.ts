@@ -160,14 +160,14 @@ export const disciplines: Discipline[] = [
     body: 'Custom coffee carts, beverage carts and sample carts — built to the dimensions of your space and finished to stand up to daily service.',
     meta: [
       { label: 'Built for', value: 'Coffee · Beverage · Sample service' },
-      { label: 'Features', value: 'Locking casters · Storage shelf · Custom sign' },
+      { label: 'Features', value: 'Backlit sign panel · Canopy top · Locking casters' },
     ],
     image: '/media/grain-walnut.jpg',
     imageAlt: 'Close study of walnut grain',
     tone: 'ivory',
     layout: 'split',
     scene: 'cart',
-    sceneLabel: 'Animation of a walnut and oak service cart being built: frame assembled, shelf fitted, casters mounted, top finished, then styled with a menu sign and cups',
+    sceneLabel: 'Animation of a cream event bar cart being built: body assembled, backlit sign panel fitted, casters mounted, support posts raised and a canopy lowered into place',
     cta: { href: '/custom-order', label: 'Commission a cart' },
   },
 ];
