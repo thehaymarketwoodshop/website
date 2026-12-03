@@ -108,6 +108,7 @@ export default function AdminInvoiceEditorPage({ params }: { params: { id: strin
     | 'balance_shopify_invoice_url'
   > | null>(null);
   const [sendingBalance, setSendingBalance] = useState(false);
+  const [markingDeposit, setMarkingDeposit] = useState(false);
   const [signature, setSignature] = useState<{ signer_name: string; signed_at: string } | null>(null);
 
   const [folders, setFolders] = useState<DbInvoiceFolder[]>([]);
@@ -437,6 +438,28 @@ export default function AdminInvoiceEditorPage({ params }: { params: { id: strin
     setSendingBalance(false);
   }
 
+  async function handleMarkDepositPaid() {
+    if (!invoiceId) return;
+    setMarkingDeposit(true);
+    setError('');
+    setMessage('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch(`/api/admin/invoices/${invoiceId}/mark-deposit-paid`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session?.access_token}` },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to mark the deposit as paid');
+      setStatus('deposit_paid');
+      setMeta((prev) => (prev ? { ...prev, deposit_paid_at: json.deposit_paid_at } : prev));
+      setMessage('Deposit marked as paid. You can now send the balance invoice.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to mark the deposit as paid');
+    }
+    setMarkingDeposit(false);
+  }
+
   async function handleDownloadPdf() {
     if (!previewRef.current) return;
     setExportingPdf(true);
@@ -553,6 +576,16 @@ export default function AdminInvoiceEditorPage({ params }: { params: { id: strin
                   </div>
                 )}
                 {meta.balance_sent_at && !meta.balance_paid_at && <div>Balance invoice sent: {new Date(meta.balance_sent_at).toLocaleString()}</div>}
+                {!meta.deposit_paid_at && status !== 'paid' && status !== 'void' && (
+                  <div className="mt-3">
+                    <Button variant="secondary" onClick={handleMarkDepositPaid} disabled={markingDeposit}>
+                      {markingDeposit ? 'Marking…' : 'Mark Deposit Paid'}
+                    </Button>
+                    <p className="text-xs mt-1" style={{ opacity: 0.6 }}>
+                      Use this if the deposit came in outside Shopify Checkout (Zelle, check, bank transfer) — the status only updates on its own when the customer pays through the Shopify link.
+                    </p>
+                  </div>
+                )}
                 {status === 'deposit_paid' && (
                   <Button variant="secondary" className="mt-3" onClick={handleSendBalance} disabled={sendingBalance}>
                     {sendingBalance ? 'Sending…' : meta.balance_sent_at ? 'Resend Balance Invoice' : 'Send Balance Invoice'}
