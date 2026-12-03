@@ -81,6 +81,7 @@ export default function CustomerInvoicePage({ params }: { params: { token: strin
   const isVoid = invoice.status === 'void';
   const hasDeposit = invoice.deposit_percent != null;
   const split = hasDeposit ? computeDepositSplit(invoice.total_cents, invoice.deposit_percent!) : null;
+  const acceptsShopify = invoice.payment_methods?.includes('Shopify Checkout') ?? false;
 
   return (
     <div className="min-h-screen pt-16 pb-20" style={{ backgroundColor: 'var(--color-ivory-dark)' }}>
@@ -133,7 +134,9 @@ export default function CustomerInvoicePage({ params }: { params: { token: strin
                     </a>
                   ) : (
                     <p className="text-sm" style={{ color: 'var(--color-walnut)' }}>
-                      A payment link will be sent to you shortly.
+                      {acceptsShopify
+                        ? 'A payment link will be sent to you shortly.'
+                        : 'Please send payment using one of the methods listed above.'}
                     </p>
                   )}
                 </>
@@ -151,7 +154,9 @@ export default function CustomerInvoicePage({ params }: { params: { token: strin
                     </a>
                   ) : (
                     <p className="text-sm" style={{ color: 'var(--color-walnut)' }}>
-                      A deposit payment link will be sent to you shortly.
+                      {acceptsShopify
+                        ? 'A deposit payment link will be sent to you shortly.'
+                        : `Please send the ${fmtCents(split!.depositCents)} deposit using one of the methods listed above.`}
                     </p>
                   )}
                 </>
@@ -169,7 +174,9 @@ export default function CustomerInvoicePage({ params }: { params: { token: strin
                     </a>
                   ) : (
                     <p className="text-sm" style={{ color: 'var(--color-walnut)' }}>
-                      We&apos;ll send a balance payment link once your piece is ready.
+                      {acceptsShopify
+                        ? "We'll send a balance payment link once your piece is ready."
+                        : `Please send the remaining ${fmtCents(split!.balanceCents)} using one of the methods listed above once your piece is ready.`}
                     </p>
                   )}
                 </>

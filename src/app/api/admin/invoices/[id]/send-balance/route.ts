@@ -30,6 +30,9 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   if (!inv.buyer_email) {
     return NextResponse.json({ error: 'This invoice has no buyer email to send to' }, { status: 400 });
   }
+  if (!inv.payment_methods?.includes('Shopify Checkout')) {
+    return NextResponse.json({ error: 'This invoice does not accept Shopify Checkout — collect the balance directly via one of its accepted payment methods instead' }, { status: 400 });
+  }
 
   const { balanceCents } = computeDepositSplit(inv.total_cents, inv.deposit_percent);
 

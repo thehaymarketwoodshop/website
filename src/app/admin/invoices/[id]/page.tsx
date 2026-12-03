@@ -586,10 +586,15 @@ export default function AdminInvoiceEditorPage({ params }: { params: { id: strin
                     </p>
                   </div>
                 )}
-                {status === 'deposit_paid' && (
+                {status === 'deposit_paid' && paymentMethods.includes('Shopify Checkout') && (
                   <Button variant="secondary" className="mt-3" onClick={handleSendBalance} disabled={sendingBalance}>
                     {sendingBalance ? 'Sending…' : meta.balance_sent_at ? 'Resend Balance Invoice' : 'Send Balance Invoice'}
                   </Button>
+                )}
+                {status === 'deposit_paid' && !paymentMethods.includes('Shopify Checkout') && (
+                  <p className="text-xs mt-3" style={{ opacity: 0.6 }}>
+                    This invoice doesn&apos;t accept Shopify Checkout, so there&apos;s no payment link to send — collect the {fmtCents(balanceCents)} balance directly via {paymentMethods.filter((m) => m !== 'Shopify Checkout').join(', ') || 'an accepted method'}, then move this to Completed once it&apos;s in.
+                  </p>
                 )}
               </div>
             );
